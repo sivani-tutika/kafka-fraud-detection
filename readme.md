@@ -1,59 +1,79 @@
 # 💳 Kafka Fraud Detection
-This project simulates real-time transaction streaming using Apache Kafka. A Python Kafka Producer reads sample transactions and sends them to a Kafka topic for fraud analysis.
 
-<p align="center">
-  <a href="https://youtu.be/uhuT2q-Z5gY" target="_blank">
-    <img src="https://img.youtube.com/vi/uhuT2q-Z5gY/0.jpg" alt="Watch the demo" width="600">
-  </a>
-</p>
+This project simulates real-time transaction streaming with Apache Kafka and provides a baseline machine-learning fraud scoring pipeline.
 
+## 📦 What is included
 
+- **Kafka transaction producer** that streams sampled transactions from a CSV file.
+- **Rule-based consumer** (`transaction_consumer.py`) for simple baseline heuristics.
+- **Model-based consumer** (`model_consumer.py`) that scores each transaction with a trained ML model.
+- **Streamlit dashboard** (`dashboard.py`) to monitor fraud events and model output.
 
+## 🚀 Quick start
 
-
-
-## 📦 Features
-
-- Stream transaction data from a CSV file  
-- Simulated real-time Kafka Producer using `kafka-python`  
-- Easy to extend for real-time fraud detection or consumer logic
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Python 3.8+
-- Apache Kafka (running locally on `localhost:9092`)
-- Install dependencies:
+### 1) Start Kafka locally
 
 ```bash
-pip install pandas kafka-python
-````
+docker compose up -d
+```
 
-### Run the Producer
+### 2) Install dependencies
 
 ```bash
-python producer.py
+pip install -r requirements.txt
 ```
 
-## 📁 Project Structure
+### 3) Prepare dataset
 
+Place the PaySim dataset file at:
+
+```text
+data/transactions.csv
 ```
-├── data/
-│   └── transactions.csv       # Source transaction data
-├── producer.py                # Kafka Producer script
-├── .gitignore
-└── README.md
+
+Dataset source: https://www.kaggle.com/datasets/ealaxi/paysim1
+
+### 4) Train baseline model
+
+```bash
+python train_model.py --data-path data/transactions.csv --model-dir models --model-version fraud_model_v1
 ```
-please get data from [kaggle website](https://www.kaggle.com/datasets/ealaxi/paysim1). 
 
-## ✅ Next Steps
+This generates:
 
-* Add a Kafka Consumer for fraud detection
-* Integrate with Apache Spark or Flink for stream processing
-* Build a dashboard to visualize flagged transactions
+- `models/fraud_model_v1.joblib`
+- `models/fraud_model_v1_metrics.json`
 
-## 🧠 Author
+### 5) Run streaming components (separate terminals)
 
-Sivani Tutika
-[GitHub](https://github.com/sivani-tutika)
+```bash
+python transaction_generator.py
+```
+
+```bash
+python model_consumer.py --model-path models/fraud_model_v1.joblib --model-version fraud_model_v1 --threshold 0.5
+```
+
+```bash
+streamlit run dashboard.py
+```
+
+## 🧱 Project structure
+
+```text
+├── dashboard.py
+├── docker-compose.yml
+├── model_consumer.py
+├── readme.md
+├── requirements.txt
+├── train_model.py
+├── transaction_consumer.py
+└── transaction_generator.py
+```
+
+## 🔭 Next improvements
+
+- Add feature store-like transformations for online/offline consistency.
+- Add Kafka output topic for scored transactions.
+- Track model drift and automate retraining.
+- Replace CSV logging with a durable datastore.
